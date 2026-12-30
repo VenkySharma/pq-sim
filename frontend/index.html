@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PQ-TLS Lab</title><link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="shell">
+  <header><div><div class="eyebrow">CRYPTOGRAPHIC PROTOCOL WORKBENCH</div><h1>PQ-TLS <span>Lab</span></h1>
+  <p>Explore TLS 1.3 handshake stages and model the performance impact of post-quantum algorithms.</p></div>
+  <div class="badge"><i></i> SIMULATION MODE</div></header>
+  <main>
+    <section class="panel controls">
+      <div class="section-title"><span>01 / CONFIGURATION</span><small>Choose a cryptographic profile</small></div>
+      <div class="grid">
+        <label>Backend implementation<select id="backend"><option value="python">Python</option><option value="c">C</option><option value="rust">Rust</option><option value="go">Go</option></select></label>
+        <label>Key encapsulation mechanism<select id="kem"><option>X25519</option><option>ML-KEM-512</option><option selected>ML-KEM-768</option><option>ML-KEM-1024</option></select></label>
+        <label>Signature scheme<select id="signature"><option>Ed25519</option><option>ML-DSA-44</option><option selected>ML-DSA-65</option><option>ML-DSA-87</option><option>Falcon-512</option><option>SLH-DSA-SHA2-128s</option></select></label>
+        <label>Network RTT <output id="rttValue">20 ms</output><input id="rtt" type="range" min="0" max="200" value="20"></label>
+        <label>Trials <output id="iterationsValue">20</output><input id="iterations" type="range" min="1" max="200" value="20"></label>
+        <label class="check"><input id="appdata" type="checkbox" checked> Include first application-data record</label>
+      </div>
+      <button id="run" class="primary">▶ Run handshake simulation</button>
+      <div id="error" class="error" role="alert"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><span>02 / HANDSHAKE FLOW</span><small>Client ↔ Server · TLS 1.3 full handshake</small></div>
+      <div class="actors"><span>CLIENT</span><span class="line"></span><span>SERVER</span></div>
+      <div id="timeline" class="timeline">
+        <div class="stage"><b>01</b><div><strong>ClientHello</strong><small>Supported groups, signature algorithms, key share</small></div><em>CLIENT → SERVER</em></div>
+        <div class="stage"><b>02</b><div><strong>ServerHello</strong><small>Selected parameters and server key share</small></div><em>SERVER → CLIENT</em></div>
+        <div class="stage"><b>03</b><div><strong>EncryptedExtensions</strong><small>Negotiated extensions</small></div><em>SERVER → CLIENT</em></div>
+        <div class="stage"><b>04</b><div><strong>Certificate</strong><small>Server certificate chain</small></div><em>SERVER → CLIENT</em></div>
+        <div class="stage"><b>05</b><div><strong>CertificateVerify</strong><small>Signature over handshake transcript</small></div><em>SERVER → CLIENT</em></div>
+        <div class="stage"><b>06</b><div><strong>Finished</strong><small>Handshake transcript authentication</small></div><em>SERVER → CLIENT</em></div>
+        <div class="stage"><b>07</b><div><strong>Finished</strong><small>Client verifies and completes handshake</small></div><em>CLIENT → SERVER</em></div>
+        <div class="stage"><b>08</b><div><strong>Application Data</strong><small>First protected application record</small></div><em>ENCRYPTED</em></div>
+      </div>
+      <div class="legend"><span><i class="dot client"></i> Client operation</span><span><i class="dot server"></i> Server operation</span><span><i class="dot net"></i> Network contribution</span></div>
+    </section>
+
+    <section class="metrics">
+      <article class="metric"><small>EST. HANDSHAKE TIME</small><strong id="handshake">—</strong><span>Crypto + configured network</span></article>
+      <article class="metric"><small>EST. CRYPTO TIME</small><strong id="crypto">—</strong><span>KEM + signature + TLS work</span></article>
+      <article class="metric"><small>EST. P95</small><strong id="p95">—</strong><span>Modelled trial distribution</span></article>
+      <article class="metric"><small>CRYPTO PAYLOAD</small><strong id="payload">—</strong><span>Estimated bytes</span></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><span>03 / STAGE TIMINGS</span><small>Model-estimated duration per operation</small></div>
+      <div id="bars" class="bars"><p class="empty">Run a simulation to inspect stage-level timing.</p></div>
+    </section>
+    <section class="panel">
+      <div class="section-title"><span>04 / PARAMETER SIZES</span><small>Reference sizes used by this model</small></div>
+      <div class="sizes" id="sizes"><span>Run a simulation to populate sizes.</span></div>
+    </section>
+    <footer><strong>Research integrity:</strong> This version uses illustrative performance-model estimates. It does not execute ML-KEM, ML-DSA, Falcon, SLH-DSA or a real TLS connection. Do not report these values as measured cryptographic performance.</footer>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body></html>
